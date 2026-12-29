@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+    <link rel="icon" href="../assets/icons/avatar.png" />
+		<title>Act 1: Dumping the Firmware — Rauch Schall</title>
+    <meta name="description" content="Building a Raspberry Pi based parallel flash dumper for the QSS Retrogamer.">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+
+		<script defer src="../js/script.js"></script>
+	</head>
+	<body>
+    <!-- NAVBAR -->
+    <div class="navbar">
+      <div class="nav-brand">
+        <a class="nav-title-link" href="../index.html">
+          <span class="nav-title">Rauch Schall's Blog</span>
+        </a>
+        <a href="../index.html">
+          <img src="../assets/icons/avatar.png" alt="Rauch Schall" class="nav-avatar">
+        </a>
+      </div>
+      <a class="button" href="mailto:richard@konglomerat.org">
+        <span class="button-text">Contact Me</span>
+      </a>
+    </div>
+
+    <!-- MAIN PAGE CONTENT -->
+    <div id="main-content">
+
+      <!-- PROJECT HEADER -->
+      <div id="project-header">
+        <div class="main-title">Act 1: Dumping the Firmware</div>
+        <div class="body-text">Sixteen megabytes of parallel NOR flash, a Raspberry Pi 2, and a homemade Hat built around a sixteen-bit port expander.</div>
+        <img class="project-header-image" src="../assets/images/gb/act1-hexdump.png">
+      </div>
+
+      <!-- PROJECT DETAILS -->
+      <div id="project-details">
+        <div class="subheader-text">Dumping the Firmware</div>
+        <div class="project-details-content">
+          <div class="body-text">The ROM of the system comes in the form of a Spansion S29GL128N, a parallel NOR flash. Its data bus is 16 bits wide, and its address bus covers 23 bits, enough to address all sixteen mebibytes. Reading is straightforward: you put a binary address on the address bus, pull a control pin low, and the contents at that address appear on the data bus. Writing requires a specific sequence of commands: you erase a whole sector first and then poll repeatedly to see whether the operation is done.</div>
+          <div class="body-text">The crux: I had no device that could interface with this flash cleanly, because of the sheer number of GPIOs required. Being slightly short of the funds for a proper programmer, I made do with what I had, a Raspberry Pi 2 Model B v1.1. The plan was to build a hat that interfaces with the flash and dumps its secrets in the cheapest possible way, using the forty-pin header. I designed the hat PCB in KiCad around an MCP23017, a sixteen-bit port expander that the Pi talks to over an I²C bus. The resulting interface looks like this:</div>
+          <ul class="body-text">
+            <li><b>Straight to the Pi:</b> all sixteen data wires, the lowest six address wires, the top address wire, and the chip’s read and write strobes.</li>
+            <li><b>Through the expander:</b> the sixteen middle address wires, set by sending two bytes over I²C.</li>
+            <li><b>Tied off on the board:</b> chip-enable, write-protect and reset sit at fixed levels, and the chip’s “ready/busy” pin is not connected at all.</li>
+          </ul>
+          <div class="body-text">Once the two I²C pins are counted, that adds up to twenty-seven of the Pi’s twenty-eight general-purpose pins. Phew!</div>
+          <div class="body-text">The expander could slow the interface down significantly, but when you read a chip front to back, consecutive addresses change only the lowest bits, and those are wired straight to the Pi. The expander has to be updated only once every sixty-four words. The software, a C program of roughly five hundred lines, maps the Pi’s pin registers directly into memory, so flipping a pin costs a mere hundred nanoseconds or so.</div>
+          <div class="body-text">The resulting tools can read the chip’s ID to check that the wiring is right at all, dump all sixteen megabytes to a file as raw words, and write a full image back.</div>
+          <div class="body-text">I took a lesson in cost saving from the handheld and did not populate the passives I had originally intended for stabilizing the I²C interface. As expected, spurious false reads and writes happened throughout the project, but comparing repeated reads to ensure validity easily countered them.</div>
+          <div class="body-text">I have published the flash dumper and the PCB design files as part of the <a class="no-underline" href="https://github.com/RauchSchall/CVT">repo</a>.</div>
+          <div class="body-text">A word of caution: I initially read the chip three times in a row, got the same SHA-256 each time, and wrongly concluded that my image was valid. In fact, the flash contents were shuffled, because the software had the expander’s two address banks swapped relative to the schematic, which caused me much pain down the line.</div>
+          <div class="body-text"><i>It really paid off to keep the hardware simple and flexible: design for failure, so to say.</i></div>
+          <div class="body-text">To diagnose whether the interface works properly, I also wrote a small test program that walks the expander’s outputs one pin at a time, which lets me check for faulty solder joints or shorts.</div>
+          <div class="body-text">Later, in Act 3, the gb_write utility was used to program a custom image into the flash. Its bus timing is derived from the flash’s datasheet, although the datasheet minimums gave false polling failures on my board, so the defaults use more generous steps of 5 µs.</div>
+        </div>
+      </div>
+
+      <!-- IMAGE GALLERY -->
+      <div id="project-gallery">
+        <div class="subheader-text">Image Gallery</div>
+        <div class="project-gallery-content">
+          <div class="gallery-image-container">
+            <img src="../assets/images/gb/pinout.png" class="gallery-image">
+            <span class="image-caption">The S29GL128N in its 56-pin TSOP package: sixteen data lines, twenty-three address lines, and a handful of control pins.</span>
+          </div>
+          <div class="gallery-image-container half-width">
+            <img src="../assets/images/gb/signal-2026-12-21-19-29-22-036.png" class="gallery-image">
+            <span class="image-caption">The dumper Hat, designed in KiCad.</span>
+          </div>
+          <div class="gallery-image-container half-width">
+            <img src="../assets/images/gb/dumper-hat.jpg" class="gallery-image">
+            <span class="image-caption">The assembled Hat on a Raspberry Pi 2, with a logic analyzer attached.</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="button back-button" href="../index.html">
+        <span class="button-text">Back to main page</span>
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <div id="footer">
+      <a class="icon-link" href="mailto:richard@konglomerat.org">
+        <image src="../assets/icons/mail.svg" class="footer-icon"/>
+      </a>
+      <a class="icon-link" href="https://github.com/RauchSchall">
+        <image src="../assets/icons/GitHub_Invertocat_Logo.svg" class="footer-icon"/>
+      </a>
+    </div>
+
+	</body>
+</html>

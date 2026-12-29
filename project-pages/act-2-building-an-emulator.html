@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+    <link rel="icon" href="../assets/icons/avatar.png" />
+		<title>Act 2: Building an Emulator — Rauch Schall</title>
+    <meta name="description" content="Building CVT, an emulator for the VT18 system-on-chip, from a flash dump and a datasheet.">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+
+		<script defer src="../js/script.js"></script>
+	</head>
+	<body>
+    <!-- NAVBAR -->
+    <div class="navbar">
+      <div class="nav-brand">
+        <a class="nav-title-link" href="../index.html">
+          <span class="nav-title">Rauch Schall's Blog</span>
+        </a>
+        <a href="../index.html">
+          <img src="../assets/icons/avatar.png" alt="Rauch Schall" class="nav-avatar">
+        </a>
+      </div>
+      <a class="button" href="mailto:richard@konglomerat.org">
+        <span class="button-text">Contact Me</span>
+      </a>
+    </div>
+
+    <!-- MAIN PAGE CONTENT -->
+    <div id="main-content">
+
+      <!-- PROJECT HEADER -->
+      <div id="project-header">
+        <div class="main-title">Act 2: Building an Emulator</div>
+        <div class="body-text">A flash dump full of contradictions, a vendor emulator to crib from, and a hardware model built one datasheet discrepancy at a time.</div>
+        <img class="project-header-image" src="../assets/images/gb/act2-header.png">
+      </div>
+
+      <!-- PROJECT DETAILS -->
+      <div id="project-details">
+        <div class="subheader-text">Building an Emulator</div>
+        <div class="project-details-content">
+          <div class="body-text">After I had all 16 MB of ROM in my hands, it was time to start the analysis in earnest.</div>
+
+          <div class="subheader-text">A first peek</div>
+          <div class="body-text">The handheld’s main menu has six categories: ACTION GAMES, FIGHTING GAMES, SPORT GAMES, SHOOT GAMES, RACING GAMES and PUZZLE GAMES.</div>
+          <div class="body-text">My first approach was to find a list in the flash that says which game belongs where. The assistant found six short records, each containing a submenu title that I had also seen on the hardware: “45 IN 1” was one, another category is labeled “18 IN 1” and contains nineteen games, and another is “80 IN 1” with seventy-nine. The real counts, 45, 13, 19, 67, 17 and 79, add up to 240. (Disregarding two hidden “40 IN 1” records with no games, another mystery I chose to conveniently ignore here.)</div>
+          <div class="body-text">Strangely, the title list contained roughly thirty extra names (BICYCLE, BUG CATCHER, OCTOPUS and others) that never appear in the menu on the hardware. Curious! What if there was a secret mode that unlocked these games?</div>
+          <div class="body-text">With the initial survey done, how would I find the boot sequence, and the code that goes with it? These early sections were what I needed to analyze to come up with my own bootable ROM. Yet the boot sequence remained elusive. Maybe the datasheet would reveal the low-level register writes I could expect as part of a startup routine, such as enabling the LCD or playing the menu theme.</div>
+          <div class="body-text">After reviewing the datasheet, I had my agent code up a simple 6502 disassembler and tracer that prints the instructions as they are executed. However, any register I could imagine being part of the boot sequence was written several times, or was missing altogether!</div>
+          <div class="body-text">Of course, the sensible next step was to check whether someone else had already emulated the VT18.</div>
+          <div class="body-text">The chip’s own vendor published <a class="no-underline" href="http://www.vrt.com.tw/download.htm">development resources</a>, among them a precompiled emulator called EmuVT. According to the repo’s notes, this kit was written for the VT03, an earlier chip, and its manual is dated June 2005. The sample code showed how a menu launches a game: write six configuration values, then jump through the processor’s own start-up pointer as if the whole machine had just been reset. I could see the identical pattern at 73 places in my flash. Everything fit. However, try as I might, I was not able to boot my ROM in EmuVT at all.</div>
+          <div class="body-text">My next plan was to go all out: I tasked DeepSeek V4.1 with the reverse-engineer-anything (REA) skill to reverse engineer the vendor emulator into C++, and then to use that source as the starting point for my own tailor-made emulator, specific to the hardware at hand.</div>
+
+          <div class="subheader-text">Tangent rant on LLM-driven documentation</div>
+          <div class="body-text"><i>Throughout the project, the biggest thing I had to battle was the agent’s propensity to document hypotheses that later sessions would read back as facts. Since I did not review the documentation between sessions, later corrections by human intervention were ineffective, and more than once I had the agent fall back to old, disproven ideas. It was surprisingly hard to convince it to forget a phantom external SRAM, for instance! The datasheet mentions one as a possibility, but notes that it is unavailable in the 16-bit flash mode this board uses. An earlier note had even recorded 8 KiB of RAM at 0x6000 as hardware-observed; that claim was later retracted. Another time, the agent got hung up on the idea that there is a hidden ROM that initializes the RAM.</i></div>
+          <div class="body-text"><i>At some point, I resorted to a different development approach: instead of amassing a vast catalog of observed mechanisms, the emulator code itself would undergo iterative refinement, implementing any observed behavior. With every refinement, I triggered a series of verification tests (navigating into every game, performing one long trace of instructions, starting with different seeds for the RAM initialization, and so on). Ironically, what I had my agent do was what I would strongly discourage any human from doing: using code as documentation.</i></div>
+          <div class="body-text">The emulator created this way crashed within its first few instructions. Externally driving the XRESINIP pin to 0 or 1 selects one of two different program reset vector banks:</div>
+          <ul class="body-text">
+            <li><b>XRESINIP = 0:</b> the reset vector at 0x07FFFC holds 48 F9, which points into the flash at 0xF948. The code there soon depends on a value read through a pointer nobody has set up, so I initially discarded it as a possible boot location for our system.</li>
+            <li><b>XRESINIP = 1:</b> the reset vector at 0x17FFFC holds B0 E1, pointing at 0xE1B0. This looked much more promising!</li>
+          </ul>
+          <div class="body-text">The datasheet prints a table of every instruction the CPU understands. The firmware uses eleven encodings that this table does not list, most of them additions from later 6502 variants: incrementing and decrementing the accumulator directly, pushing the X register, and a couple of extra ways to test bits. Adding them removed one wall after another, though each fix revealed the next wall behind it. The startup routine disables interrupts and decimal mode, switches the picture processing unit off, and waits for it to settle by watching its status register for three frames. It sets the stack pointer. It pokes the sound registers, wipes the processor’s RAM clean, clears video memory, loads a palette, starts a sprite copy, and begins calling helper routines. That made 24.3 million instructions of a real program, most of them admittedly the firmware idling in its main loop! What came out of this was a boot straight into a game: Fairy’s Treasure. The biggest surprise, though, was that nowhere along the way did I find the actual menu.</div>
+          <div class="body-text">This is when I remembered the titles in the flash that do not exist in the 240-game set, which strengthened a sneaking suspicion: this trace had to belong to an altogether different system that also contained Fairy’s Treasure by coincidence! Giving more attention to the XRESINIP = 0 path finally delivered the real breakthrough.</div>
+          <div class="body-text">Looking at the firmware’s machine code with an ordinary disassembler produces nonsense for large stretches. The reason is that the chip can be told to swap two bits (bits 4 and 5) in every opcode byte it fetches, so the code sits in flash in a lightly scrambled form, and a control register (0x411C) switches the descrambler on and off. The data is not scrambled, only the instructions. The stock menu flips the descrambler on and off every frame by writing 0x05 or 0x07 to that register (the two values differ only in bit 1, which the datasheet names PCMBEN), and five of the games use a second scrambling variant.</div>
+          <div class="body-text">Implementing the scrambling in the emulator, I was at last able to get a few instructions further. What finally led to the main menu was one more discrepancy with the datasheet: the chip is supposed to fetch its interrupt vectors from RAM when a certain bit is set, but the firmware sets that bit and never fills in those RAM vectors, so only the vectors in ROM work (see the list below). The polarity of the interrupt-enable bit and the active level of the user buttons (all active low) had already been corrected during my earlier attempts on the other path. With that, I was able to boot into the main menu!</div>
+          <div class="body-text">I then entered an iterative loop that used the ROM as the verification oracle: the agent entered every single game from boot, went deep into gameplay and took a screenshot. I assembled these into “contact sheets” that made them easy to review at a glance. I flagged what looked visually implausible and, in some cases, compared against gameplay screenshots taken from YouTube video reviews.</div>
+          <div class="body-text">Throughout this mostly automated process, I uncovered some discrepancies with the datasheet, as well as some differences from a classic NES:</div>
+          <ul class="body-text">
+            <li><b>NMI enable (bit 7 of 0x2000):</b> the datasheet (p. 37) says that 0 enables and 1 disables the vertical-blank interrupt. Every single game writes 1 to enable it.</li>
+            <li><b>IRQVS (bit 0 of 0x411C):</b> when it is set, the datasheet says the IRQ and NMI vectors are fetched from RAM (0x0FFA to 0x0FFF). The firmware sets it but never writes those RAM vectors, so the games only work if you ignore the bit and keep using the vectors in ROM (0xFFFA to 0xFFFF). This was derived from the flash image and is not proven on silicon.</li>
+            <li><b>VSYN (bit 7 of 0x2002):</b> the vertical-blank flag, the bit a game polls to find out whether the picture is currently being drawn, is <b>not</b> cleared when you read it, unlike on a real NES. One game (TACTFUL MONKEY) is the sole witness to that and looks completely broken if you get it wrong.</li>
+            <li><b>OAM DMA (a write to 0x4014):</b> on a real NES, copying sprite data into the picture processing unit freezes the processor for about five hundred cycles (513). On this chip, apparently, it is free. Sixty-eight games change their behavior if you charge the cost.</li>
+            <li><b>CPU5M (bit 7 of 0x411C):</b> the processor runs at about 1.8 MHz when this bit is clear, but five of the games set it on their own to switch to a faster 5 MHz mode. Force the fast mode for everyone, and a game called PATHWAY stops responding.</li>
+          </ul>
+          <div class="body-text">My last step, once I had an emulator that could play every game, was to take an inventory of every hardware register the ROM ever touches, together with the values it writes. A custom firmware that pokes anything outside that list steps off the known map. That list turned out to be a rather good predictor of trouble in Act 3.</div>
+        </div>
+      </div>
+
+      <!-- IMAGE GALLERY -->
+      <div id="project-gallery">
+        <div class="subheader-text">The full contact sheet</div>
+        <div class="project-gallery-content">
+          <div class="gallery-image-container">
+            <a href="../assets/images/gb/qss_retro_gamer_240_gameplay_contact_sheet.png" target="_blank" rel="noopener">
+              <img src="../assets/images/gb/qss_retro_gamer_240_gameplay_contact_sheet.png" class="gallery-image">
+            </a>
+            <span class="image-caption">Every game in the collection, captured from the emulator. Click to open the full-resolution sheet.</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="button back-button" href="../index.html">
+        <span class="button-text">Back to main page</span>
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <div id="footer">
+      <a class="icon-link" href="mailto:richard@konglomerat.org">
+        <image src="../assets/icons/mail.svg" class="footer-icon"/>
+      </a>
+      <a class="icon-link" href="https://github.com/RauchSchall">
+        <image src="../assets/icons/GitHub_Invertocat_Logo.svg" class="footer-icon"/>
+      </a>
+    </div>
+
+	</body>
+</html>

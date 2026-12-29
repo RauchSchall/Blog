@@ -36,80 +36,89 @@
 
       <!-- PORTFOLIO HEADER -->
       <div id="portfolio-header">
-        <div id="portfolio-header-image-container">
-           <img src="./assets/images/moi.png" class="portfolio-header-image">
+        <h1 class="main-title">Hey, I'm Rauch Schall.</h1>
+        <div class="portfolio-header-content">
+          <div id="portfolio-header-image-container">
+            <img src="./assets/images/moi.png" class="portfolio-header-image">
             <span class="image-caption"><i>Oh young Rauch, if only you knew what perils lay ahead...</i></span>
-        </div>
+          </div>
 
           <!-- 
             TODO
 
-            - Change the main-title to whatver you want
-            - Change the body-text after that to a quick introduction to what you do
+            - Change the body-text after the title to a quick introduction to what you do
             - Edit the button text if you feel like it. It will link to the projects section below.
           -->
-        <div id="portfolio-header-text-container">
+          <div id="portfolio-header-text-container">
             <div class="header-text">
-              <span class="main-title">Hey, I'm Rauch Schall.</span>
-              <div class="body-text">I’m an after-hours designer, metalworker and hacker. This blog is an attempt to showcase and document some of my sparetime projects, as inspiration to those other beings that make things.</div>
+              <div class="body-text">I’m an after-hours designer, metalworker and hacker. This blog is an attempt to showcase and document some of my sparetime projects, as inspiration to those other beings that make things. For now, this site hosts only my most recent Project, but I am sure more will follow sooner or later. Be sure to check out my <a class="no-underline" href="https://github.com/RauchSchall/CVT">repo</a>!</div>
             </div>
-            <a class="button" id="my-work-link">
-              <span class="button-text">Check out my projects</span> 
-              <image src="./assets/icons/arrow-right.svg" class="right-arrow-icon"/>
-            </a>
+          </div>
         </div>
       </div>
 
       <!-- ABOUT SECTION -->
-      <!-- 
-        TODO
-
-        - Change the subheader-text to whatever header you want
-        - Add paragraphs using the <div class="body-text"></div> elements in the "about-section-content"
-      -->
       <div id="about-section">
-        <span class="subheader-text">My Background / About Me</span>
+        <div class="about-video">
+          <video src="./assets/images/gb/signal-2026-12-29-20-27-54-374.mp4" controls muted loop playsinline autoplay></video>
+        </div>
+        <span class="subheader-text">About This Series</span>
         <div class="about-section-content">
-          <div class="body-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Tristique risus nec feugiat in fermentum. Sed id semper risus in hendrerit gravida. Placerat duis ultricies lacus sed. Id neque aliquam vestibulum morbi blandit cursus risus. Elit pellentesque habitant morbi tristique senectus et netus et. Elementum tempus egestas sed sed risus pretium quam. Nibh ipsum consequat nisl vel pretium lectus quam id leo. Vitae congue mauris rhoncus aenean vel elit.</div>
-          <div class="body-text">Vitae justo eget magna fermentum. Imperdiet nulla malesuada pellentesque elit eget gravida. Aliquet nec ullamcorper sit amet. Aliquet sagittis id consectetur purus. Ac tortor dignissim convallis aenean. Enim neque volutpat ac tincidunt vitae. Lobortis feugiat vivamus at augue. Platea dictumst vestibulum rhoncus est pellentesque elit ullamcorper. Viverra orci sagittis eu volutpat. Massa tincidunt nunc pulvinar sapien et ligula. Donec enim diam vulputate ut.</div>
+          <div class="body-text">Bargain handheld consoles like the subject of this series offer a great deal of entertainment, especially if you approach them not as a user but as a reverse engineer.</div>
+          <div class="body-text">Some of the games on this system have a strangely beautiful aesthetic, but I would much rather run original NES games on it, without hardware modifications beyond reprogramming the flash.</div>
+          <div class="body-text"><b>What this is not:</b> This series is decidedly not a primer in forensic firmware analysis. All the work conducted here leans heavily on an LLM, and I do not claim to have the expertise to explain the finer details of things like 6502 assembly. Much as for you, dear reader, this is an exercise in learning and developing new techniques for me.</div>
+          <div class="body-text">I used DeepSeek V4.1 to help with analysis and coding, to flatten the learning curve enough not to lose motivation and to learn more by doing more. If you are along for the ride, strap in! If not, I hope you still find the source I publish in my <a class="no-underline" href="https://github.com/RauchSchall/CVT">repo</a> useful.</div>
+          <div class="body-text">I am not going to host ROMs. If you attempt to recreate this work or build on it, dumping your own unit’s flash comes essentially for free along the way. That said, the system holds some surprises, and it would be rewarding for other interested people to dig deeper than I did.</div>
+          <div class="body-text">So, without further ado, let’s dig!</div>
+
+          <div class="subheader-text">The Patient</div>
+          <div class="subheader-text">Act 0: Target Inspection</div>
+          <div class="body-text">The unit we are looking at is a QSS Retrogamer, a handheld sold in Europe by the Dutch retailer ACTION, boasting a full 240 games in six categories. It is shaped like a Game Boy Pocket, but it has a color display and no cartridge slot.</div>
+          <div class="body-text">The system is built around a VT18 system-on-chip from the manufacturer <a class="no-underline" href="http://www.vrt.com.tw/">V.R.T.</a> It belongs to a big family of “NES-on-a-chip” designs that contain a 6502-style processor, a picture processing unit (PPU, called the Graphic Unit in the VT18 datasheet) and an audio processing unit (the datasheet’s Sound Unit). Together, these replicate the originally discrete design of Nintendo’s classic 8-bit console. The original NES-on-a-chip concept went through several extensions, and additional modules were added throughout the lineage of the VTxx family.</div>
+          <div class="body-text">The firmware on this particular board is a menu with six categories, each opening onto a list of games. Some of these games make more or less full use of the VT18’s capabilities and seem to be purpose-built, while others were used in a wide variety of systems before this one. Importantly, the VT18 at its core still supports running original NES ROMs, with a few important exceptions. The whole firmware lives in a single sixteen-megabyte flash chip.</div>
+          <div class="project-gallery-content">
+            <div class="gallery-image-container third-width">
+              <img src="./assets/images/gb/signal-2026-12-21-17-17-34-914_017.jpg" class="gallery-image">
+              <span class="image-caption">The patient.</span>
+            </div>
+            <div class="gallery-image-container third-width">
+              <img src="./assets/images/gb/board.jpg" class="gallery-image">
+              <span class="image-caption">A single layer of traces, very few drill holes, and the SoC hidden under a blob of epoxy.</span>
+            </div>
+            <div class="gallery-image-container third-width">
+              <img src="./assets/images/gb/signal-2026-12-21-17-17-34-914_008.jpg" class="gallery-image">
+              <span class="image-caption">The Raspberry Pi flash dumper.</span>
+            </div>
+          </div>
+          <div class="body-text">Before diving into the flash, it is worth a quick look at the PCB and what it tells us. The cost-cutting measures in this design are extreme: this is not even a two-layer board. The system relies on a single layer of traces, so there are no vias and very few drill holes. The board also has a substantial number of unpopulated SMD footprints, which suggests that the components were rationalized away once it was decided that, at this price point, filter capacitors are a luxury reserved for better-paying customers. Naturally, the main SoC is hidden under a black epoxy glob that covers a die bonded directly to the board. Identifying the IC is our first task. A preliminary internet search pointed me towards the V.R.T. SoCs as candidates.</div>
+          <div class="project-gallery-content">
+            <div class="gallery-image-container">
+              <img src="./assets/images/gb/reddit.png" class="gallery-image">
+              <span class="image-caption">A preliminary internet search pointed towards the V.R.T. SoCs as potential candidates.</span>
+            </div>
+          </div>
+          <div class="body-text"><i>I spent more time than I want to admit on the VT02/VT03 theory, until I found another oddity that finally stopped me in my AI-fueled odyssey and had me reconsider things from first principles. The handheld ships with a potentiometer that serves as a volume control. No off-chip ADC is used, and the trace enters the glob directly, as a raw voltage, in its lower right quadrant. If we were dealing with a VT02 or VT03, this could not be possible, simply because those chips have no ADC. Moreover, once I had become suspicious, an even more glaring oversight became clear: neither the VT02 nor the VT03 is capable of driving an LCD directly at all!</i></div>
+          <div class="body-text">Browsing the charmingly 1990s website of the SoC manufacturer revealed the best-fitting candidate, the VT18. Only a chip like this would explain an analog potentiometer input, no external LCD driver and a speaker wired straight to the chip.</div>
+          <div class="body-text">With that settled, I turned to finding a suitable point of entry. The handheld has no identifiable JTAG or SPI interface. All 240 games, the menu, the music and the code that glues them together sit in a single sixteen-megabyte flash chip, soldered to the board in a fifty-six-pin TSOP package and hard-configured to read mode.</div>
+          <div class="body-text">To reprogram the flash, I would have to take it off the board, put it in a programmer (a Raspberry Pi doing flash-programmer duty in my case), write the image, verify it by reading it back, and solder the chip back on. A fine-pitch chip tolerates this treatment only a limited number of times, so whatever I did, I could not afford to develop the way I normally would on an embedded system, with many flash cycles and testing on the device.</div>
+          <div class="body-text">Instead, I decided to take a page out of the digital VLSI designer’s playbook, where it is common to build a software model of the hardware as a verification platform and to develop iteratively in simulation before ever moving to hardware.</div>
+          <div class="body-text">To stand a chance of building a suitable model, my plan was to use a dump of the unit’s flash as a development aid. If my model could faithfully emulate the included 240 hardware-proven games, I could hope that this would be sufficient coverage for a usable model.</div>
+          <div class="body-text">Another side effect of the parallel flash was that I had to do without ever probing the memory interface during operation, since I do not have a logic analyzer capable of fully interfacing with a parallel flash. Besides, I thought it would be fun to start with raw bits only and see how much I could learn, using the lack of tools as a reason for more complex agentic analysis. To stand a fighting chance, the VT18 datasheet was used to fill in the remaining blanks about low-level functions I could not observe directly. The resulting emulator, CVT, is the heart of the repo.</div>
         </div>
       </div>
 
       <!-- PROJECTS / MY WORK SECTION -->
       <div id="my-work-section">
-        <!-- TODO - Change the subheader-text to whatever you want the Projects section header to say -->
-        <span class="subheader-text">Firmware-Hacking on a Famiclone Handhelt</span>
+        <span class="subheader-text">Firmware-Hacking on a Famiclone Handheld</span>
 
         <div class="projects-container">
-          <!-- 
-            TODO
-
-            This is where the project cards live. Here's a base level project card for you to copy:
-            <div class="project-card">
-              <img src="./assets/images/IMAGE_NAME" class="project-image">
-              <div class="project-card-text-container">
-                <div class="subheader-text project-title">PROJECT_NAME</div>
-                <div class="body-text project-card-text">SMALL_PROJECT_DESCRIPTION</div>
-              </div>
-              <a class="button" href="./project-pages/PROJECT_PAGE_NAME.html">
-                <span class="button-text">Read More</span>
-                <image src="./assets/icons/arrow-right.svg" class="right-arrow-icon"/>
-              </a>
-            </div>
-
-            - To add a project to the this area, copy the above, paste it below this comment, and change the following:
-                - IMAGE_NAME: the name of the image file in assets/images
-                - PROJECT_NAME: the name of the project (keep it short, it only shows 1 line)
-                - SMALL_PROJECT_DESCRIPTION: a quick project description (max 4 lines)
-                - PROJECT_PAGE_NAME.html: the html filename for the project (must be in project-pages folder)
-          -->
           <div class="project-card">
             <img src="./assets/images/gb/sheet_7d5800.png" class="project-image">
             <div class="project-card-text-container">
-              <div class="subheader-text project-title">Project Name</div>
-              <div class="body-text project-card-text">Elit pellentesque habitant morbi tristique senectus et netus et. Elementum tempus egestas sed sed risus pretium quam. Nibh ipsum consequat nisl vel pretium</div>
+              <div class="subheader-text project-title">Act 1: Dumping the Firmware</div>
+              <div class="body-text project-card-text">With no programmer in the budget, a Raspberry Pi 2 and an MCP23017 port expander become a 16 MB parallel flash reader. What could go wrong with twenty-seven GPIOs?</div>
             </div>
-            <a class="button" href="./project-pages/project-template.html">
+            <a class="button" href="./project-pages/act-1-dumping-the-firmware.html">
               <span class="button-text">Read More</span>
               <image src="./assets/icons/arrow-right.svg" class="right-arrow-icon"/>
             </a>
@@ -117,10 +126,10 @@
           <div class="project-card">
             <img src="./assets/images/gb/candidate_31_map_C071B0_tiles_C02000.png" class="project-image">
             <div class="project-card-text-container">
-              <div class="subheader-text project-title">Project Name</div>
-              <div class="body-text project-card-text">Elit pellentesque habitant morbi tristique senectus et netus et. Elementum tempus egestas sed sed risus pretium quam. Nibh ipsum consequat nisl vel pretium</div>
+              <div class="subheader-text project-title">Act 2: Building an Emulator</div>
+              <div class="body-text project-card-text">A 6502 disassembler, a vendor emulator, and a flash dump full of contradictions. Building CVT, a software model of the VT18, one datasheet discrepancy at a time.</div>
             </div>
-            <a class="button" href="./project-pages/project-template.html">
+            <a class="button" href="./project-pages/act-2-building-an-emulator.html">
               <span class="button-text">Read More</span>
               <image src="./assets/icons/arrow-right.svg" class="right-arrow-icon"/>
             </a>
@@ -128,10 +137,10 @@
           <div class="project-card">
             <img src="./assets/images/gb/final_2025000.png" class="project-image">
             <div class="project-card-text-container">
-              <div class="subheader-text project-title">Super Long Project Name That Should be Hidden</div>
-              <div class="body-text project-card-text">Elit pellentesque habitant morbi tristique senectus et netus et. Elementum tempus egestas sed sed risus pretium quam. Nibh ipsum consequat nisl vel pretium</div>
+              <div class="subheader-text project-title">Act 3: Designing a Custom Firmware</div>
+              <div class="body-text project-card-text">A custom boot screen, a menu, and 240 games' worth of hard-won register knowledge. The first flash boots; the first game does not. Back to the bench.</div>
             </div>
-            <a class="button" href="./project-pages/project-template.html">
+            <a class="button" href="./project-pages/act-3-designing-a-custom-firmware.html">
               <span class="button-text">Read More</span>
               <image src="./assets/icons/arrow-right.svg" class="right-arrow-icon"/>
             </a>

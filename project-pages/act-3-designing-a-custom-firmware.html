@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+    <link rel="icon" href="../assets/icons/avatar.png" />
+		<title>Act 3: Designing a Custom Firmware — Rauch Schall</title>
+    <meta name="description" content="Writing a custom ROM for the VT18, flashing it into the handheld, and chasing the gaps in the emulator.">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+
+		<script defer src="../js/script.js"></script>
+	</head>
+	<body>
+    <!-- NAVBAR -->
+    <div class="navbar">
+      <div class="nav-brand">
+        <a class="nav-title-link" href="../index.html">
+          <span class="nav-title">Rauch Schall's Blog</span>
+        </a>
+        <a href="../index.html">
+          <img src="../assets/icons/avatar.png" alt="Rauch Schall" class="nav-avatar">
+        </a>
+      </div>
+      <a class="button" href="mailto:richard@konglomerat.org">
+        <span class="button-text">Contact Me</span>
+      </a>
+    </div>
+
+    <!-- MAIN PAGE CONTENT -->
+    <div id="main-content">
+
+      <!-- PROJECT HEADER -->
+      <div id="project-header">
+        <div class="main-title">Act 3: Designing a Custom Firmware</div>
+        <div class="body-text">A custom boot screen, a menu of hand-picked games, and the long, painful distance between an emulator that works and silicon that does.</div>
+        <img class="project-header-image" src="../assets/images/gb/menu3-lower.png">
+      </div>
+
+      <!-- PROJECT DETAILS -->
+      <div id="project-details">
+        <div class="subheader-text">Designing a Custom Firmware</div>
+        <div class="project-details-content">
+          <div class="body-text">If you’ve ever flashed something, watched it do absolutely nothing, and then stood there holding a soldering iron and questioning your life choices, you will feel right at home.</div>
+          <div class="body-text">With the emulator as a hardware model for verification, I could set to work designing my own ROM. I hope you, dear reader, forgive me for not distributing the resulting ROM. Instead, I am going to provide some of the tooling I used to pull this off.</div>
+          <div class="body-text">The chip builds a frame out of 8-by-8-pixel tiles, and each half of the screen can reference only 256 distinct tile patterns. If I want to display a splash screen with more than twice that many, the art has to be subsampled: a fitting algorithm picks 256 compromise tiles per half that make the picture look least wrong, and the palette gets mapped into the chip’s 12-bit color space.</div>
+          <div class="body-text">For my custom menu, I made good use of the stock ROM as a template and of the SDK programming example. Bit by bit, I got my games, my boot screen and my menu to pass in the hardware model. Additionally, I used a second NES emulator, FCEUX, to automatically compare frames from my VT18 emulator against a valid reference. In the final review, 18 of the 26 entries in my custom menu had such an FCEUX reference: 7 matched closely, 9 differed in coherent ways such as timing or palette, and 2 ended in different game states. The other 8 entries I inspected by eye. No garbled tiles showed up at the tested frames, which is comparison evidence, not proof on the handheld.</div>
+          <div class="body-text"><i>I flashed.<br>I soldered the chip back into the unit.<br>The display stayed black.<br>The speaker stayed silent.<br>Nothing.<br>Not a flicker, not a click.</i></div>
+          <div class="body-text">To make sure there were no bugs in the flash writer and reader, I flashed the original firmware back onto the chip. It worked flawlessly, which eliminated the board, the chip, my soldering skills and the programmer, and left only one suspect: the image itself, and an emulation gap that had given me a false sense of confidence.</div>
+          <div class="body-text">Later analysis revealed that, in an attempt to produce a clean custom ROM image, I had inadvertently left out some low-level helper functions. By then I was under significant time pressure, so I again took a lesson from the original designers and modified the existing ROM to my needs rather than starting from scratch. I hoped that this way I would not first need a full understanding before getting something that runs acceptably.</div>
+          <div class="body-text">The stripped-down image went on the chip, the chip went back on the board, and this time the screen woke up. My boot picture appeared. Then my menu, with my game list, cursor and all. It had survived the trip from the emulator to silicon. I picked the first game on the list, Alien 3, and pressed start.</div>
+          <div class="body-text">The screen went black. The speaker went silent. Pressing reset dropped me back at the menu, as though nothing had happened.</div>
+          <div class="body-text">The emulator, of course, booted games just fine, so something it did not yet capture had to be missing. The stock firmware copies a small helper routine from flash into RAM at 0x0208. Running from there, it writes a fixed sequence of values to the chip’s control registers: the bank registers 0x4107 to 0x410B and 0x4100, two further registers, 0x4139 and 0x413F, whose purpose I could not find in the datasheet, and 0x2018 and 0x201A. It then clears the 256-byte page at 0x0300 to 0x03FF, writes 0x05 to 0x411C to switch the opcode descrambler off, and jumps through the reset vector (JMP (0xFFFC)) straight into the game’s own reset code. The game then runs its own preamble to finish setting things up.</div>
+          <div class="body-text">The page clearing was the first thing my version lacked. The stock game is entered with that page of RAM clean, but my routine could not clear it, because my own launch code lived in that very page. So I moved things around and added the clearing.</div>
+          <div class="body-text">With that, I got some of my games to actually load in hardware! The games that failed were all copying a block of translation code, the mapper shims, into RAM. Many NES games use cartridge mapper chips (MMC1, UxROM, CNROM or the VRC family, for example) that this chip does not provide, so a small piece of shim code intercepts each game’s bank-switching writes and converts them into the chip’s own bank-register writes. Games without bank switching (NROM) or with MMC3 bank switching, which the chip supports natively, did not need a shim, and they all worked. Every game that did need one failed.</div>
+          <div class="body-text">To cut down on the number of times I needed to resolder the flash between programmer and handheld, I had my agent create a matrix of tests on the board’s memory and flash that reported each result as beeps of different frequencies. I then recorded the resulting sequence with my phone and had my agent analyze it with a short-time Fourier transform (STFT). The annoyance of resoldering the flash again and again persisted, of course, but being able to create and analyze whole test batteries improved progress.</div>
+          <div class="body-text">Much of the trouble with creating a ROM that would boot in hardware came from an obvious coverage gap in the hardware model, so I decided to make the emulation more specific to the board. For this purpose, the memory interface and the specific flash used were modeled as well. Using automated test batteries on the real unit and the extended memory interface in the model, I was able to establish a few things that are important when customizing the ROM for this particular system.</div>
+          <div class="body-text">The chip is supposed to have 4 KiB of working RAM; the datasheet says so in its General Description (under “Internal RAM”) and in its address map. The stock firmware happily lives in the lower half of it. The upper half, however, is not independent, as I had expected: whatever you write to it also shows up in the lower half (0x0800 to 0x0FFF mirrors 0x0000 to 0x07FF), overwriting whatever was there. It is entirely possible that this is a behavior that can be disabled, but with no time to lose I decided to press on and investigate it after I had finished a working ROM. The new, adjusted image had every launch routine in the lower half of the RAM address space.</div>
+          <div class="body-text">NES games store their graphics (the tile patterns that make up every sprite and background) in one of two ways. Most cartridges contain the tiles permanently in a read-only memory chip, from which the picture processing unit reads them. Some cartridges, however, have no graphics ROM at all. Instead, they carry a small chunk of RAM, and the game <b>draws its own tiles into that RAM</b> while it starts up and whenever it needs a new set. That is cheaper, and it lets the game swap its graphics on the fly, so you find it in titles such as Castlevania, Mega Man and Metroid. Eight games in the menu work this way: Castlevania, Mega Man, Bionic Commando, Metal Gear, Indiana Jones, Battle Chess, Metroid and Maniac Mansion.</div>
+          <div class="body-text">The obvious fix is to give the game some RAM to write into. The chip’s datasheet documents a register that switches the picture processing unit over to an 8 KiB writable pattern memory on the cartridge side (VRWB, bits 2 to 0 of register 0x2018, datasheet p. 41). My emulator implemented it faithfully, and in the emulator those eight games rendered beautifully.</div>
+          <div class="body-text">On the board, they came out garbled, or black.</div>
+          <div class="body-text">As a result, the emulator again had to be tightened so that it would <b>refuse</b> games a writable tile memory. This way, I was able to reproduce the observed glitches in simulation. The limitations under which I was now working are:</div>
+          <ul class="body-text">
+            <li>2 KiB of usable program RAM (the datasheet’s 4 KiB, minus the mirrored half).</li>
+            <li>2 KiB of video RAM holding the <b>layout</b> of the screen. The tile patterns themselves come from the read-only flash.</li>
+          </ul>
+          <div class="body-text">To the rescue came the NES homebrew and ROM-hacking scene: many classic games have a patched version that moves the graphics into read-only memory and uses a different, better-supported bank-switching scheme. <a class="no-underline" href="https://www.romhacking.net/hacks/2453/">ROMhacking.net</a> is the resource I used most in that regard.</div>
+          <div class="body-text">Once these reworked games were shown to work in hardware, I had a few slots left in my menu and an indulgent mood. This led to the insertion of demos, included to shamelessly farm hacker cred.</div>
+          <ul class="body-text">
+            <li><b>FRACTAL</b> is a small program, written for the NES, that draws a Mandelbrot set in two colors and stops. It is available from <a class="no-underline" href="https://github.com/mariogazziro/mandelbrot">mariogazziro’s Mandelbrot repository</a>. It comes with its own graphics ROM, so it needs no special help to run on the VT18.</li>
+            <li><b>BAD APPLE</b> is a port of the famous animation for the NES, from <a class="no-underline" href="https://github.com/0xagvz/BadApple-NES-NROM">0xagvz’s BadApple-NES</a>. It uses the screen layout RAM, and the tile set is fixed. It is the rare animation that fits the chip’s limits, at the obvious cost of resolution.</li>
+            <li><b>HACK.PNG</b> is a viewer I made that displays an image of my choosing in four glorious shades of gray.</li>
+          </ul>
+
+          <div class="subheader-text">Wrap-up</div>
+          <div class="body-text">What about the remaining plain 65C02 code on the XRESINIP = 1 path? Research into this system is still ongoing. A cursory glance suggests that this half holds a whole other set of games, used in an altogether different system. The only way I can explain this is that the flash was a repurposed leftover from an earlier production run, and some sectors were never erased.</div>
+          <div class="body-text">The cleaned-up emulator and my tooling for creating your own custom ROMs are available in my <a class="no-underline" href="https://github.com/RauchSchall/CVT">repo</a>, together with the schematics for my Raspberry Pi flash programmer and the corresponding code.</div>
+          <div class="body-text">If you have eight bucks to spare, get your own unit, pull your ROM, and start digging. There is a lot left to uncover, and I would love for someone to help me fill in the blanks!</div>
+        </div>
+      </div>
+
+      <!-- IMAGE GALLERY -->
+      <div id="project-gallery">
+        <div class="subheader-text">From emulator to silicon</div>
+        <div class="project-gallery-content">
+          <div class="gallery-image-container half-width">
+            <img src="../assets/images/gb/act3-boot.jpg" class="gallery-image">
+            <span class="image-caption">The first boot: a custom splash screen, straight from the emulator.</span>
+          </div>
+          <div class="gallery-image-container half-width">
+            <img src="../assets/images/gb/act3-menu.jpg" class="gallery-image">
+            <span class="image-caption">The custom menu, running from flash.</span>
+          </div>
+          <div class="gallery-image-container half-width">
+            <img src="../assets/images/gb/act3-garbled.jpg" class="gallery-image">
+            <span class="image-caption">Games that need their own tile RAM come out garbled on the real board.</span>
+          </div>
+          <div class="gallery-image-container half-width">
+            <img src="../assets/images/gb/act3-game.jpg" class="gallery-image">
+            <span class="image-caption">A patched game running in hardware, with some visual debris left over.</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="button back-button" href="../index.html">
+        <span class="button-text">Back to main page</span>
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <div id="footer">
+      <a class="icon-link" href="mailto:richard@konglomerat.org">
+        <image src="../assets/icons/mail.svg" class="footer-icon"/>
+      </a>
+      <a class="icon-link" href="https://github.com/RauchSchall">
+        <image src="../assets/icons/GitHub_Invertocat_Logo.svg" class="footer-icon"/>
+      </a>
+    </div>
+
+	</body>
+</html>

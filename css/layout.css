@@ -34,15 +34,22 @@ body {
 
 #portfolio-header {
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.portfolio-header-content {
+  display: flex;
   gap: 20px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 #portfolio-header-image-container {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex-basis: 50%;
+  flex-basis: 24.5%;
 }
 
 .portfolio-header-image {
@@ -54,7 +61,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 34px;
-  flex-basis: 50%;
+  flex-basis: 75.5%;
+}
+
+.header-text .body-text {
+  max-width: 50%;
 }
 
 
@@ -63,15 +74,47 @@ body {
 /* About Section */
 
 #about-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: block;
+}
+
+#about-section > .subheader-text {
+  display: block;
+  margin-bottom: 16px;
 }
 
 .about-section-content {
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
+  display: block;
+}
+
+.about-section-content > * {
+  margin: 0 0 16px;
+}
+
+.about-section-content > :last-child {
+  margin-bottom: 0;
+}
+
+.about-section-content > .subheader-text {
+  margin-top: 18px;
+  clear: both;
+}
+
+.about-section-content > .project-gallery-content {
+  margin: 18px 0;
+  clear: both;
+}
+
+.about-video {
+  float: right;
+  width: 40%;
+  max-width: 360px;
+  margin: 0 0 16px 24px;
+}
+
+.about-video video {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 
@@ -138,7 +181,11 @@ body {
 .project-details-content {
   display: flex;
   flex-direction: column;
-  gap: 34px;
+  gap: 16px;
+}
+
+.project-details-content > .subheader-text {
+  margin-top: 18px;
 }
 
     /* Project Gallery */
@@ -162,8 +209,26 @@ body {
       gap: 10px;
     }
 
+    #project-gallery a {
+      display: block;
+      cursor: zoom-in;
+    }
+
     .gallery-image-container.half-width {
       width: calc((100% - 16px) / 2);
+    }
+
+    .gallery-image-container.third-width {
+      width: calc((100% - 32px) / 3);
+    }
+
+    .gallery-image-container.third-width .gallery-image {
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+    }
+
+    .pixelated {
+      image-rendering: pixelated;
     }
 
     .gallery-image {
@@ -203,8 +268,43 @@ body {
     margin-right: 50px;
   }
 
-  #portfolio-header {
+  .portfolio-header-content {
     flex-direction: column;
+  }
+
+  #about-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #about-section > .subheader-text {
+    order: 1;
+    margin-bottom: 0;
+  }
+
+  .about-video {
+    order: 2;
+    float: none;
+    width: auto;
+    max-width: 360px;
+    margin: 18px auto;
+  }
+
+  .about-section-content {
+    order: 3;
+  }
+
+  .header-text .body-text {
+    max-width: 100%;
+  }
+
+  .gallery-image-container.half-width {
+    width: 100%;
+  }
+
+  .gallery-image-container.third-width {
+    width: 100%;
   }
 
   .project-card {
@@ -221,6 +321,19 @@ body {
 
   .project-card {
     max-width: 100%;
+  }
+}
+
+/* Widescreen: keep the content column to half the page and body text to half */
+@media only screen and (min-width: 1400px) {
+  #main-content {
+    width: 50%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .body-text {
+    max-width: 50vw;
   }
 }
 

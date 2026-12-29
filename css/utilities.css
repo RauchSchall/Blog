@@ -38,7 +38,7 @@ a.icon-link:hover {
 }
 
 .nav-title-link {
-  color: black;
+  color: var(--color-heading);
   text-decoration: none;
 }
 
@@ -63,7 +63,7 @@ a.icon-link:hover {
 @media only screen and (max-width: 800px) {
   .navbar {
     padding: 20px 20px;
-    background-color: white
+    background-color: var(--color-bg);
   }
 }
 
@@ -72,9 +72,9 @@ a.icon-link:hover {
 
 a.button {
   padding: 8px 16px;
-  border: 3px solid #141414;
+  border: 3px solid var(--color-accent);
   border-radius: 50px;
-  color: black;
+  color: var(--color-accent);
   text-decoration: none;
   width: fit-content;
   display: flex;
@@ -86,6 +86,10 @@ a.button:hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   cursor: pointer;
+}
+
+a.back-button {
+  align-self: center;
 }
 
 
@@ -103,7 +107,7 @@ a.button:hover {
 /* Link Styling */
 a.no-underline {
   text-decoration: none;
-  color: black
+  color: var(--color-accent);
 }
 
 a.no-underline:hover {
