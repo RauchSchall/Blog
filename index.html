@@ -66,12 +66,11 @@
         <div class="about-section-content">
           <div class="body-text">Bargain handheld consoles like the subject of this series offer a great deal of entertainment, especially if you approach them not as a user but as a reverse engineer.</div>
           <div class="body-text">Some of the games on this system have a strangely beautiful aesthetic, but I would much rather run original NES games on it, without hardware modifications beyond reprogramming the flash.</div>
-          <div class="body-text"><b>What this is not:</b> This series is decidedly not a primer in forensic firmware analysis. All the work conducted here leans heavily on an LLM, and I do not claim to have the expertise to explain the finer details of things like 6502 assembly. Much as for you, dear reader, this is an exercise in learning and developing new techniques for me.</div>
+          <div class="body-text"><b>Disclaimer:</b> This series is decidedly not a primer in forensic firmware analysis. All the work conducted here leans heavily on an LLM, and I do not claim to have the expertise to explain the finer details of things like 6502 assembly. Much as for you, dear reader, this is an exercise in learning and developing new techniques for me.</div>
           <div class="body-text">I used DeepSeek V4.1 to help with analysis and coding, to flatten the learning curve enough not to lose motivation and to learn more by doing more. If you are along for the ride, strap in! If not, I hope you still find the source I publish in my <a class="no-underline" href="https://github.com/RauchSchall/CVT">repo</a> useful.</div>
           <div class="body-text">I am not going to host ROMs. If you attempt to recreate this work or build on it, dumping your own unit’s flash comes essentially for free along the way. That said, the system holds some surprises, and it would be rewarding for other interested people to dig deeper than I did.</div>
           <div class="body-text">So, without further ado, let’s dig!</div>
 
-          <div class="subheader-text">The Patient</div>
           <div class="subheader-text">Act 0: Target Inspection</div>
           <div class="body-text">The unit we are looking at is a QSS Retrogamer, a handheld sold in Europe by the Dutch retailer ACTION, boasting a full 240 games in six categories. It is shaped like a Game Boy Pocket, but it has a color display and no cartridge slot.</div>
           <div class="body-text">The system is built around a VT18 system-on-chip from the manufacturer <a class="no-underline" href="http://www.vrt.com.tw/">V.R.T.</a> It belongs to a big family of “NES-on-a-chip” designs that contain a 6502-style processor, a picture processing unit (PPU, called the Graphic Unit in the VT18 datasheet) and an audio processing unit (the datasheet’s Sound Unit). Together, these replicate the originally discrete design of Nintendo’s classic 8-bit console. The original NES-on-a-chip concept went through several extensions, and additional modules were added throughout the lineage of the VTxx family.</div>
@@ -109,7 +108,7 @@
 
       <!-- PROJECTS / MY WORK SECTION -->
       <div id="my-work-section">
-        <span class="subheader-text">Firmware-Hacking on a Famiclone Handheld</span>
+        <span class="subheader-text">The Full Story in Three Acts</span>
 
         <div class="projects-container">
           <div class="project-card">
